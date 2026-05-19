@@ -5,30 +5,36 @@
         <div class="card-body">
             <form action="" method="POST">
                 <?php
-                // ... bagian atas kode tetap sama ...
+                // Pastikan file koneksi sudah di-include di atas atau di sini
+                // include 'koneksi.php'; 
+
                 if (isset($_POST['submit'])) {
-                $kategori = strtolower($_POST['kategori']);
-    
-                // 1. Ganti 'kategori' di WHERE menjadi 'nama_kategori'
-                $cek = mysqli_query($koneksi, "SELECT * FROM kategori WHERE LOWER(nama_kategori)='$kategori'");
-                $check = mysqli_num_rows($cek);
-    
-                if ($check > 0) {
-                echo "Data Yang dimasukkan sudah ada";
-                } else {
-                 // 2. Ganti 'kategori' di INSERT INTO menjadi 'nama_kategori'
-                $query = mysqli_query($koneksi, "INSERT INTO kategori (nama_kategori) VALUES ('$kategori')");
-        
-                if ($query) {
-                echo "<script>alert('Kategori berhasil ditambahkan'); </script>";
-                } else {
-                // Tips: Tambahkan mysqli_error untuk melihat pesan error database jika gagal
-                echo "Error: " . mysqli_error($koneksi);
-        }
-    }
-}
-// ... bagian bawah kode tetap sama ...
+                    // Ambil data dan bersihkan untuk keamanan
+                    $kategori = mysqli_real_escape_string($koneksi, $_POST['kategori']);
+                    $kategori_v = strtolower($kategori);
+
+                    // 1. Cek apakah kategori sudah ada (Gunakan nama kolom yang sesuai di DB)
+                    $cek = mysqli_query($koneksi, "SELECT * FROM kategori WHERE LOWER(nama_kategori)='$kategori_v'");
+                    
+                    if (mysqli_num_rows($cek) > 0) {
+                        echo "<div class='alert alert-danger'>Data yang dimasukkan sudah ada!</div>";
+                    } else {
+                        // 2. Insert data ke database
+                        $query = mysqli_query($koneksi, "INSERT INTO kategori (nama_kategori) VALUES ('$kategori')");
+                
+                        if ($query) {
+                            echo "<script>
+                                    alert('Kategori berhasil ditambahkan');
+                                    window.location.href='?page=kategori';
+                                  </script>";
+                        } else {
+                            // Menampilkan error spesifik dari database jika query gagal
+                            echo "<div class='alert alert-danger'>Error: " . mysqli_error($koneksi) . "</div>";
+                        }
+                    }
+                } // Penutup if isset submit
                 ?>
+
                 <div class="form-group mb-3">
                     <label for="kategori" class="font-weight-bold text-gray-800">Nama Kategori</label>
                     <input type="text" name="kategori" id="kategori" class="form-control" placeholder="Masukkan nama kategori" required>
